@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SuSuSu Watch me dashcam 👁</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            editorial: {
+              bg: '#F7F7F4',
+              surface: '#FBFBF9',
+              card: '#EFECE4',
+              frame: '#E4DBBF',
+              ink: '#181817',
+              body: '#5C5B56',
+              muted: '#7A7973',
+              border: '#E4E3DD',
+              inputBorder: '#DCDAD3',
+              lime: '#C2EF68',
+              limeHover: '#B6E755',
+              limeDot: '#A8D84E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F7F4;
+      color: #181817;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .display-heading {
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+    }
+
+    .micro-label {
+      letter-spacing: 0.14em;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+
+    .editorial-input {
+      background-color: #FBFBF9;
+      border: 1px solid #DCDAD3;
+      color: #181817;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .editorial-input:focus {
+      outline: none;
+      border-color: #181817;
+      background-color: #FFFFFF;
+    }
+
+    .editorial-input::placeholder {
+      color: #A4A39D;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F7F4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4D2C8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#C2EF68] selection:text-[#181817]">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Minimalist Editorial Top Header -->
+  <header class="sticky top-0 z-40 bg-[#F7F7F4]/95 backdrop-blur-md border-b border-[#E4E3DD]">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Left Brand Wordmark: SuSuSu° -->
+      <a href="#storefront" onclick="navigateTo('storefront')" class="inline-flex items-start group focus:outline-none">
+        <span class="font-extrabold text-xl sm:text-2xl tracking-[-0.04em] text-[#181817]">
+          SuSuSu
+        </span>
+        <span class="text-xs font-bold text-[#181817] ml-0.5 -mt-0.5">°</span>
+      </a>
+
+      <!-- Right Tagline + Customer Session & Notification Bell -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Reference Tagline -->
+        <div class="hidden md:flex items-center gap-2 text-[#5C5B56] font-semibold micro-label select-none">
+          <span>DRIVE WITH EYES OPEN</span>
+          <span class="text-sm leading-none">👁</span>
+        </div>
+
+        <!-- Admin Mode Switcher (Only visible when Back Office is unlocked by owner) -->
+        <div id="admin-active-pill" class="hidden items-center bg-[#EFECE4] p-1 rounded-lg border border-[#DCDAD3]">
+          <button id="nav-btn-storefront" onclick="navigateTo('storefront')" class="px-2.5 py-1 rounded text-[11px] font-bold transition-all text-[#5C5B56] hover:text-[#181817]">
+            Front Office
+          </button>
+          <button id="nav-btn-backoffice" onclick="navigateTo('backoffice')" class="px-2.5 py-1 rounded text-[11px] font-bold transition-all bg-[#181817] text-[#F7F7F4]">
+            Back Office
+          </button>
+        </div>
+
+        <!-- Customer Login Pill (Name + Delivery Address) -->
+        <button id="customer-auth-btn" onclick="openCustomerLoginModal()"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FBFBF9] hover:bg-[#EFECE4] border border-[#DCDAD3] text-[#181817] text-xs font-semibold transition-colors">
+          <i class="fa-regular fa-user text-[11px] text-[#5C5B56]"></i>
+          <span id="customer-auth-label" class="max-w-[105px] sm:max-w-[140px] truncate">Sign in</span>
+        </button>
+
+        <!-- Notification Bell Icon (Live Order Tracking Updates) -->
+        <button id="notification-bell-btn" onclick="openTrackingDrawer()" aria-label="Order Tracking & Notifications"
+          class="relative w-9 h-9 rounded-lg bg-[#FBFBF9] hover:bg-[#EFECE4] border border-[#DCDAD3] text-[#181817] flex items-center justify-center transition-colors">
+          <i id="bell-icon" class="fa-regular fa-bell text-sm"></i>
+          <span id="notification-badge"
+            class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C2EF68] border border-[#181817] text-[#181817] text-[10px] font-extrabold flex items-center justify-center">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow">
+
+    <!-- =====================================================================
+         VIEW 1: FRONT OFFICE (CUSTOMER STOREFRONT)
+         ===================================================================== -->
+    <section id="view-storefront" class="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+
+      <!-- Mobile Tagline Row -->
+      <div class="flex md:hidden items-center justify-between pb-5 mb-5 border-b border-[#E4E3DD] text-[#5C5B56] font-semibold micro-label">
+        <span>DRIVE WITH EYES OPEN</span>
+        <span class="text-sm">👁</span>
+      </div>
+
+      <!-- Logged-in Customer Status Strip -->
+      <div id="customer-welcome-banner" class="hidden mb-8 p-4 rounded-xl bg-[#EFECE4] border border-[#DCDAD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#A8D84E] mt-1.5 sm:mt-0 shrink-0"></span>
+          <div>
+            <p class="text-xs sm:text-sm font-bold text-[#181817]">
+              Signed in as <span id="banner-customer-name">Customer</span>
+            </p>
+            <p class="text-xs text-[#5C5B56] mt-0.5">
+              Delivery address: <span id="banner-customer-address" class="font-medium text-[#181817]"></span>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button onclick="openTrackingDrawer()" class="px-3 py-1.5 rounded-lg bg-[#C2EF68] hover:bg-[#B6E755] text-[#181817] text-xs font-bold transition-colors">
+            Track orders (<span id="banner-order-count">0</span>)
+          </button>
+          <button onclick="logoutCustomer()" class="px-2.5 py-1.5 rounded-lg bg-[#FBFBF9] hover:bg-white border border-[#DCDAD3] text-[#5C5B56] text-xs font-semibold transition-colors">
+            Switch
+          </button>
+        </div>
+      </div>
+
+      <!-- Editorial Product & Order Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+        <!-- Left Column (6 cols): Studio Product Frame (#E4DBBF) -->
+        <div class="lg:col-span-6">
+          <div class="relative w-full aspect-[4/4.2] rounded-xl bg-[#E4DBBF] overflow-hidden border border-[#DCDAD3]/80 shadow-sm group flex items-center justify-center p-6 sm:p-10">
+            <!-- Soft warm studio floor light & grounding shadow -->
+            <div class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#D8CCA8]/65 via-[#E4DBBF]/30 to-transparent pointer-events-none"></div>
+
+            <!-- Standalone Compact Black Vehicle Dashcam SVG on Warm Beige Studio Surface -->
+            <svg viewBox="0 0 520 440" role="img" aria-label="Standalone compact matte-black vehicle dashcam with wide-angle glass lens, mini status screen, and windshield mounting bracket on a warm beige studio surface"
+              class="relative z-10 w-full max-w-[390px] h-auto select-none group-hover:scale-[1.02] transition-transform duration-700">
+              <defs>
+                <!-- Soft grounding contact & studio drop shadow -->
+                <radialGradient id="studioShadow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#181817" stop-opacity="0.24" />
+                  <stop offset="55%" stop-color="#5C5B56" stop-opacity="0.10" />
+                  <stop offset="100%" stop-color="#E4DBBF" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Matte black enclosure shading -->
+                <linearGradient id="dashcamBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+                  <stop offset="0%" stop-color="#2D2D2B" />
+                  <stop offset="48%" stop-color="#1A1A19" />
+                  <stop offset="100%" stop-color="#0E0E0D" />
+                </linearGradient>
+
+                <!-- Top & side bevel highlight -->
+                <linearGradient id="bevelHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4A4945" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#181817" stop-opacity="0.1" />
+                </linearGradient>
+
+                <!-- Lens barrel metallic finish -->
+                <linearGradient id="lensBarrelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3B3A36" />
+                  <stop offset="50%" stop-color="#191918" />
+                  <stop offset="100%" stop-color="#0A0A0A" />
+                </linearGradient>
+
+                <!-- Multi-coated glass element -->
+                <radialGradient id="glassCoatGrad" cx="38%" cy="35%" r="62%">
+                  <stop offset="0%" stop-color="#7EE8FA" stop-opacity="0.45" />
+                  <stop offset="32%" stop-color="#3A5A78" stop-opacity="0.65" />
+                  <stop offset="72%" stop-color="#111822" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#050608" stop-opacity="1" />
+                </radialGradient>
+
+                <!-- Mini OLED status screen glow -->
+                <linearGradient id="oledScreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#131614" />
+                  <stop offset="100%" stop-color="#090B0A" />
+                </linearGradient>
+              </defs>
+
+              <!-- Studio Shadow Beneath Dashcam -->
+              <ellipse cx="265" cy="348" rx="168" ry="38" fill="url(#studioShadow)" />
+              <ellipse cx="262" cy="344" rx="124" ry="18" fill="#181817" fill-opacity="0.11" />
+
+              <!-- Top Mounting Bracket / Ball-Joint Arm -->
+              <g id="mounting-bracket">
+                <!-- Mount base pad -->
+                <rect x="214" y="64" width="96" height="14" rx="5" fill="#1A1A19" stroke="#3A3935" stroke-width="1.2" />
+                <!-- Bracket arm -->
+                <path d="M236 78 L288 78 L278 122 L246 122 Z" fill="url(#dashcamBodyGrad)" stroke="#383733" stroke-width="1.2" />
+                <!-- Ball joint collar & knuckle -->
+                <circle cx="262" cy="124" r="17" fill="#151514" stroke="#3F3E3A" stroke-width="1.5" />
+                <circle cx="262" cy="124" r="10" fill="#262624" stroke="#4D4C47" stroke-width="1" />
+                <!-- Locking thumb screw detail -->
+                <rect x="281" y="118" width="12" height="12" rx="3" fill="#232321" stroke="#484742" stroke-width="1.2" />
+              </g>
+
+              <!-- Main Compact Dashcam Body (3/4 Studio Perspective) -->
+              <g id="dashcam-enclosure">
+                <!-- Outer rounded block -->
+                <rect x="122" y="132" width="276" height="196" rx="30" fill="url(#dashcamBodyGrad)" stroke="url(#bevelHighlight)" stroke-width="2" />
+
+                <!-- Subtle top edge catchlight -->
+                <path d="M150 134 H370" stroke="#5A5952" stroke-width="1.5" stroke-linecap="opacity" opacity="0.55" />
+
+                <!-- Side grip / vent ribs on left -->
+                <g opacity="0.55" stroke="#3A3935" stroke-width="2" stroke-linecap="round">
+                  <line x1="142" y1="184" x2="142" y2="276" />
+                  <line x1="150" y1="188" x2="150" y2="272" />
+                  <line x1="158" y1="192" x2="158" y2="268" />
+                </g>
+
+                <!-- Mini Status Display & Recording Indicator on Front Face -->
+                <g id="status-display">
+                  <rect x="176" y="164" width="76" height="44" rx="7" fill="url(#oledScreenGrad)" stroke="#34332F" stroke-width="1.4" />
+                  <!-- Live recording dot & crisp telemetry lines -->
+                  <circle cx="190" cy="178" r="3.5" fill="#C2EF68" />
+                  <line x1="200" y1="178" x2="238" y2="178" stroke="#A3A198" stroke-width="2" stroke-linecap="round" />
+                  <line x1="186" y1="193" x2="226" y2="193" stroke="#5C5B56" stroke-width="2" stroke-linecap="round" />
+                  <rect x="231" y="189" width="12" height="8" rx="2" fill="none" stroke="#8C8A82" stroke-width="1.3" />
+                </g>
+
+                <!-- Front Control Buttons & MicroSD Slot Detail -->
+                <g id="front-controls">
+                  <circle cx="188" cy="242" r="6.5" fill="#242422" stroke="#3E3D39" stroke-width="1.2" />
+                  <circle cx="212" cy="242" r="6.5" fill="#242422" stroke="#3E3D39" stroke-width="1.2" />
+                  <circle cx="236" cy="242" r="6.5" fill="#242422" stroke="#3E3D39" stroke-width="1.2" />
+                  <!-- Status LED ring under buttons -->
+                  <circle cx="188" cy="242" r="2" fill="#C2EF68" />
+                  <!-- MicroSD card slot slit -->
+                  <rect x="178" y="266" width="54" height="5" rx="2.5" fill="#0A0A09" stroke="#353430" stroke-width="1" />
+                </g>
+
+                <!-- Wide-Angle Camera Lens Assembly (Right Side of Dashcam) -->
+                <g id="camera-lens" transform="translate(322, 230)">
+                  <!-- Outer lens housing ring -->
+                  <circle cx="0" cy="0" r="64" fill="#121211" stroke="#3A3935" stroke-width="2" />
+                  <circle cx="0" cy="0" r="57" fill="url(#lensBarrelGrad)" stroke="#4C4B45" stroke-width="1.4" />
+
+                  <!-- Knurled focus/aperture ring ticks -->
+                  <g stroke="#3E3D38" stroke-width="1.8" opacity="0.8">
+                    <line x1="0" y1="-56" x2="0" y2="-50" />
+                    <line x1="40" y1="-40" x2="36" y2="-36" />
+                    <line x1="56" y1="0" x2="50" y2="0" />
+                    <line x1="40" y1="40" x2="36" y2="36" />
+                    <line x1="0" y1="56" x2="0" y2="50" />
+                    <line x1="-40" y1="40" x2="-36" y2="36" />
+                    <line x1="-56" y1="0" x2="-50" y2="0" />
+                    <line x1="-40" y1="-40" x2="-36" y2="-36" />
+                  </g>
+
+                  <!-- Inner bezel & wide-angle glass element -->
+                  <circle cx="0" cy="0" r="43" fill="#0B0B0A" stroke="#2D2C28" stroke-width="2" />
+                  <circle cx="0" cy="0" r="39" fill="url(#glassCoatGrad)" />
+
+                  <!-- Optical reflection arcs -->
+                  <path d="M -22 -14 A 26 26 0 0 1 12 -23" fill="none" stroke="#B8F2FF" stroke-width="2.6" stroke-linecap="round" opacity="0.65" />
+                  <ellipse cx="-12" cy="-12" rx="8" ry="5" transform="rotate(-32 -12 -12)" fill="#FFFFFF" opacity="0.45" />
+                  <circle cx="14" cy="14" r="4" fill="#7EE8FA" opacity="0.25" />
+
+                  <!-- Inner camera sensor aperture -->
+                  <circle cx="0" cy="0" r="15" fill="#07080A" stroke="#26323D" stroke-width="1.5" />
+                  <circle cx="-3" cy="-3" r="4" fill="#9AEBFF" opacity="0.35" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- Bottom-Left Reference Index Label: 01 / 01 -->
+            <div class="absolute bottom-4 left-4 font-mono text-[11px] font-medium tracking-wider text-[#5C5B56]">
+              01 / 01
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (6 cols): Editorial Typography, Price & Express Order Form -->
+        <div class="lg:col-span-6 flex flex-col justify-between">
+
+          <!-- Eyebrow: ● THE EVERYDAY DASHCAM -->
+          <div class="inline-flex items-center gap-2 mb-3">
+            <span class="w-2 h-2 rounded-full bg-[#A8D84E]"></span>
+            <span class="font-bold text-[#5C5B56] micro-label">THE EVERYDAY DASHCAM</span>
+          </div>
+
+          <!-- Display Heading -->
+          <h1 class="display-heading text-4xl sm:text-5xl font-extrabold text-[#181817] mb-4">
+            SuSuSu Watch me dashcam <span class="inline-block align-middle text-3xl sm:text-4xl">👁</span>
+          </h1>
+
+          <!-- Product Description -->
+          <p class="text-[15px] sm:text-base leading-relaxed text-[#5C5B56] mb-6">
+            Dashcam for commercial as well as passenger vehicles. A little extra peace of mind for every mile—capture the road ahead with a compact camera that keeps a clear eye on your drive.
+          </p>
+
+          <!-- Price Row: Rs 10,000 | ONE-TIME PRICE -->
+          <div class="flex items-center gap-4 pb-6 mb-6 border-b border-[#E4E3DD]">
+            <span class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#181817]">
+              Rs 10,000
+            </span>
+            <span class="h-5 w-[1px] bg-[#DCDAD3]"></span>
+            <span class="font-semibold text-[#7A7973] micro-label">
+              ONE-TIME PRICE
+            </span>
+          </div>
+
+          <!-- Express Customer Order Form -->
+          <form id="order-form" onsubmit="handlePlaceOrder(event)" class="space-y-4">
+
+            <!-- Your Name -->
+            <div>
+              <label for="order-name" class="block text-xs font-bold text-[#181817] mb-1.5">
+                Your name
+              </label>
+              <input type="text" id="order-name" required placeholder="Name for the order"
+                class="editorial-input w-full h-11 px-3.5 rounded-md text-sm" />
+            </div>
+
+            <!-- Delivery Address -->
+            <div>
+              <label for="order-address" class="block text-xs font-bold text-[#181817] mb-1.5">
+                Delivery address
+              </label>
+              <input type="text" id="order-address" required placeholder="Street, city & landmark for delivery"
+                class="editorial-input w-full h-11 px-3.5 rounded-md text-sm" />
+            </div>
+
+            <!-- Quantity & Order Total Row (Matches Reference Layout) -->
+            <div class="flex items-end justify-between gap-4 pt-1">
+              <div class="w-36 sm:w-44">
+                <label for="order-quantity" class="block text-xs font-bold text-[#181817] mb-1.5">
+                  Quantity
+                </label>
+                <div class="flex items-center">
+                  <button type="button" onclick="adjustQuantity(-1)" aria-label="Decrease quantity"
+                    class="h-11 w-10 rounded-l-md bg-[#FBFBF9] hover:bg-[#EFECE4] border border-r-0 border-[#DCDAD3] text-[#181817] font-bold text-sm transition-colors">
+                    −
+                  </button>
+                  <input type="number" id="order-quantity" value="1" min="1" max="99" required oninput="updateOrderSummary()"
+                    class="editorial-input w-full h-11 text-center text-sm font-semibold rounded-none" />
+                  <button type="button" onclick="adjustQuantity(1)" aria-label="Increase quantity"
+                    class="h-11 w-10 rounded-r-md bg-[#FBFBF9] hover:bg-[#EFECE4] border border-l-0 border-[#DCDAD3] text-[#181817] font-bold text-sm transition-colors">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-right pb-1">
+                <span class="block text-[11px] font-medium text-[#7A7973]">Order total</span>
+                <span id="order-total-display" class="text-lg sm:text-xl font-extrabold text-[#181817] tracking-tight">
+                  Rs 10,000
+                </span>
+              </div>
+            </div>
+
+            <!-- Acid-Lime CTA Button: Place your order ↗ -->
+            <div class="pt-2">
+              <button type="submit" id="place-order-btn"
+                class="w-full h-12 px-5 rounded-md bg-[#C2EF68] hover:bg-[#B6E755] active:scale-[0.995] text-[#181817] font-bold text-sm flex items-center justify-between transition-all shadow-xs">
+                <span>Place your order</span>
+                <span class="text-base leading-none">↗</span>
+              </button>
+            </div>
+
+            <!-- Helper Caption matching Reference -->
+            <p class="text-[11px] text-[#7A7973] leading-relaxed">
+              Orders are saved securely.
+              <button type="button" onclick="openCustomerLoginModal()" class="underline hover:text-[#181817] font-medium">
+                Sign in with name &amp; address
+              </button>
+              to track delivery updates via the bell icon.
+            </p>
+          </form>
+
+          <!-- Bottom Feature Note matching Reference ("One product. No surprises.") -->
+          <div class="mt-7 pt-5 border-t border-[#E4E3DD] flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#EFECE4] border border-[#DCDAD3] flex items-center justify-center text-[11px] text-[#5C5B56]">
+              ✳
+            </span>
+            <span class="text-xs font-medium text-[#5C5B56]">
+              One product. No surprises. Commercial &amp; passenger ready.
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: BACK OFFICE (OWNER ORDER MANAGEMENT & TRACKING DASHBOARD)
+         ===================================================================== -->
+    <section id="view-backoffice" class="hidden max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+
+      <!-- Back Office Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 mb-8 border-b border-[#E4E3DD]">
+        <div>
+          <div class="inline-flex items-center gap-2 mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#A8D84E]"></span>
+            <span class="font-bold text-[#5C5B56] micro-label">OWNER BACK-OFFICE CONSOLE</span>
+          </div>
+          <h1 class="display-heading text-2xl sm:text-4xl font-extrabold text-[#181817]">
+            Order &amp; Delivery Tracking
+          </h1>
+          <p class="text-xs sm:text-sm text-[#5C5B56] mt-1.5">
+            Update order statuses from Received to Delivered. Customers receive live bell notifications immediately.
+          </p>
+        </div>
+
+        <!-- Action Toolbar: Copy Links, Change PIN, Lock -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyShareLink('storefront')"
+            class="px-3.5 py-2 rounded-md bg-[#C2EF68] hover:bg-[#B6E755] text-[#181817] text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Copy Customer Link</span>
+          </button>
+          <button onclick="copyShareLink('backoffice')"
+            class="px-3.5 py-2 rounded-md bg-[#FBFBF9] hover:bg-[#EFECE4] border border-[#DCDAD3] text-[#181817] text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-link"></i>
+            <span>Copy Back-Office Link</span>
+          </button>
+          <button onclick="openChangePinModal()"
+            class="px-3.5 py-2 rounded-md bg-[#FBFBF9] hover:bg-[#EFECE4] border border-[#DCDAD3] text-[#181817] text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-key"></i>
+            <span>Change PIN</span>
+          </button>
+          <button onclick="lockBackOffice()" title="Lock Back Office"
+            class="px-3 py-2 rounded-md bg-[#181817] hover:bg-[#323230] text-[#F7F7F4] text-xs font-bold transition-colors">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimalist KPI Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-8">
+        <div class="p-4 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD]">
+          <span class="block text-[#7A7973] font-bold micro-label mb-1">TOTAL ORDERS</span>
+          <span id="kpi-total-orders" class="text-2xl font-extrabold text-[#181817] font-mono">0</span>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD]">
+          <span class="block text-[#7A7973] font-bold micro-label mb-1">UNITS SOLD</span>
+          <span id="kpi-units-sold" class="text-2xl font-extrabold text-[#181817] font-mono">0</span>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD]">
+          <span class="block text-[#7A7973] font-bold micro-label mb-1">REVENUE</span>
+          <span id="kpi-revenue" class="text-2xl font-extrabold text-[#181817] font-mono">Rs 0</span>
+        </div>
+        <div class="p-4 rounded-xl bg-[#EFECE4] border border-[#DCDAD3]">
+          <span class="block text-[#5C5B56] font-bold micro-label mb-1">IN PROGRESS</span>
+          <span id="kpi-active-orders" class="text-2xl font-extrabold text-[#181817] font-mono">0</span>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
+        <div class="relative flex-grow max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-[#7A7973] text-xs"></i>
+          <input type="text" id="admin-search-input" oninput="renderBackOfficeOrders()"
+            placeholder="Search customer name, address, or Order ID..."
+            class="editorial-input w-full h-10 pl-9 pr-3.5 rounded-md text-xs sm:text-sm" />
+        </div>
+
+        <select id="admin-status-filter" onchange="renderBackOfficeOrders()"
+          class="editorial-input h-10 px-3.5 rounded-md text-xs sm:text-sm font-semibold">
+          <option value="ALL">All Order Statuses</option>
+          <option value="Received">1. Received</option>
+          <option value="Pending">2. Pending</option>
+          <option value="Out for Delivery">3. Out for Delivery</option>
+          <option value="Delivered">4. Delivered</option>
+        </select>
+      </div>
+
+      <!-- Back Office Orders List -->
+      <div id="admin-orders-container" class="space-y-3.5">
+        <div class="p-10 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] text-center text-xs text-[#7A7973]">
+          Loading orders...
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Editorial Footer matching Reference (© SuSuSu | MADE FOR THE ROAD) -->
+  <footer class="border-t border-[#E4E3DD] bg-[#F7F7F4] py-6 mt-12">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex items-center justify-between text-[#7A7973] font-semibold micro-label">
+      <span>© SuSuSu</span>
+      <button onclick="copyShareLink('storefront')" class="hover:text-[#181817] transition-colors">
+        MADE FOR THE <strong class="text-[#181817]">ROAD</strong>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL 1: CUSTOMER LOGIN (NAME & DELIVERY ADDRESS ONLY)
+       ========================================================================= -->
+  <div id="customer-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181817]/40 backdrop-blur-xs">
+    <div class="bg-[#F7F7F4] border border-[#DCDAD3] rounded-xl max-w-md w-full p-6 sm:p-8 relative shadow-xl">
+      <button onclick="closeModal('customer-login-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-md bg-[#EFECE4] hover:bg-[#E4E3DD] text-[#181817] flex items-center justify-center text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-[#A8D84E]"></span>
+        <span class="font-bold text-[#5C5B56] micro-label">CUSTOMER TRACKING</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-[#181817] tracking-tight">Sign in to track orders</h3>
+      <p class="text-xs text-[#5C5B56] mt-1 mb-5">
+        Enter your <strong>Name</strong> and <strong>Delivery Address</strong> to auto-fill checkout and receive live order status notifications.
+      </p>
+
+      <form onsubmit="handleCustomerLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">Your name</label>
+          <input type="text" id="login-name" required placeholder="Full name used on order"
+            class="editorial-input w-full h-11 px-3.5 rounded-md text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">Delivery address</label>
+          <input type="text" id="login-address" required placeholder="Delivery address used on order"
+            class="editorial-input w-full h-11 px-3.5 rounded-md text-sm" />
+        </div>
+        <button type="submit"
+          class="w-full h-11 px-5 rounded-md bg-[#C2EF68] hover:bg-[#B6E755] text-[#181817] font-bold text-sm flex items-center justify-between transition-colors">
+          <span>Continue to Store &amp; Tracking</span>
+          <span>↗</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: BACK OFFICE ADMIN PIN GATE
+       ========================================================================= -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181817]/45 backdrop-blur-xs">
+    <div class="bg-[#F7F7F4] border border-[#DCDAD3] rounded-xl max-w-md w-full p-6 sm:p-8 relative shadow-xl">
+      <button onclick="closeAdminPinModal()" class="absolute top-5 right-5 w-8 h-8 rounded-md bg-[#EFECE4] hover:bg-[#E4E3DD] text-[#181817] flex items-center justify-center text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-[#181817]"></span>
+        <span class="font-bold text-[#5C5B56] micro-label">RESTRICTED ACCESS</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-[#181817] tracking-tight">Back Office Sign In</h3>
+      <p class="text-xs text-[#5C5B56] mt-1 mb-5">
+        Enter your Owner PIN to view customer orders and update live delivery tracking statuses.
+      </p>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">Owner PIN</label>
+          <input type="password" id="admin-pin-input" required placeholder="••••" maxlength="10"
+            class="editorial-input w-full h-12 px-4 rounded-md text-center font-mono text-xl tracking-widest" />
+        </div>
+        <button type="submit"
+          class="w-full h-11 px-5 rounded-md bg-[#181817] hover:bg-[#2E2E2C] text-[#F7F7F4] font-bold text-sm flex items-center justify-between transition-colors">
+          <span>Unlock Back Office</span>
+          <span>↗</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2B: CHANGE BACK OFFICE PIN (REQUIRES OLD PIN VERIFICATION)
+       ========================================================================= -->
+  <div id="change-pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#181817]/45 backdrop-blur-xs">
+    <div class="bg-[#F7F7F4] border border-[#DCDAD3] rounded-xl max-w-md w-full p-6 sm:p-8 relative shadow-xl">
+      <button onclick="closeModal('change-pin-modal')" class="absolute top-5 right-5 w-8 h-8 rounded-md bg-[#EFECE4] hover:bg-[#E4E3DD] text-[#181817] flex items-center justify-center text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-2 mb-2">
+        <span class="w-2 h-2 rounded-full bg-[#A8D84E]"></span>
+        <span class="font-bold text-[#5C5B56] micro-label">SECURITY SETTINGS</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-[#181817] tracking-tight">Change Back Office PIN</h3>
+      <p class="text-xs text-[#5C5B56] mt-1 mb-5">
+        Verify your <strong>current (old) PIN</strong> before saving a new Back Office PIN.
+      </p>
+
+      <form onsubmit="handleChangeAdminPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">Current (Old) PIN</label>
+          <input type="password" id="old-admin-pin-input" required placeholder="Enter current PIN" maxlength="10"
+            class="editorial-input w-full h-11 px-3.5 rounded-md font-mono text-sm tracking-widest" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">New PIN (4–10 characters)</label>
+          <input type="password" id="new-admin-pin-input" required placeholder="Enter new PIN" minlength="4" maxlength="10"
+            class="editorial-input w-full h-11 px-3.5 rounded-md font-mono text-sm tracking-widest" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#181817] mb-1.5">Confirm New PIN</label>
+          <input type="password" id="confirm-admin-pin-input" required placeholder="Re-enter new PIN" minlength="4" maxlength="10"
+            class="editorial-input w-full h-11 px-3.5 rounded-md font-mono text-sm tracking-widest" />
+        </div>
+        <button type="submit" id="save-new-pin-btn"
+          class="w-full h-11 px-5 rounded-md bg-[#C2EF68] hover:bg-[#B6E755] text-[#181817] font-bold text-sm flex items-center justify-between transition-colors">
+          <span>Verify &amp; Save New PIN</span>
+          <span>↗</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       DRAWER: FRONT OFFICE NOTIFICATION & LIVE ORDER TRACKING
+       ========================================================================= -->
+  <div id="tracking-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-[#181817]/40 backdrop-blur-xs">
+    <div class="bg-[#F7F7F4] border-l border-[#DCDAD3] w-full max-w-md h-full flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="p-5 sm:p-6 border-b border-[#E4E3DD] flex items-center justify-between">
+        <div>
+          <span class="block text-[#7A7973] font-bold micro-label mb-0.5">NOTIFICATIONS</span>
+          <h3 class="text-lg font-extrabold text-[#181817] tracking-tight">Live Order Tracking</h3>
+        </div>
+        <button onclick="closeTrackingDrawer()" class="w-8 h-8 rounded-md bg-[#EFECE4] hover:bg-[#E4E3DD] text-[#181817] flex items-center justify-center text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div id="tracking-drawer-body" class="flex-grow overflow-y-auto p-5 sm:p-6 space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION & REAL-TIME SYNC LOGIC
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, setDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- 1. Configuration & State ---
+    const UNIT_PRICE = 10000;
+    const DEFAULT_ADMIN_PIN = "3524";
+    const STATUS_STEPS = ["Received", "Pending", "Out for Delivery", "Delivered"];
+    const STORAGE_ORDERS_KEY = "sususu_dashcam_orders_v1";
+    const STORAGE_PIN_KEY = "sususu_dashcam_admin_pin_v1";
+    const STORAGE_CUSTOMER_KEY = "sususu_dashcam_customer_v1";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let currentAdminPin = localStorage.getItem(STORAGE_PIN_KEY) || DEFAULT_ADMIN_PIN;
+    let allOrders = [];
+    let isAdminUnlocked = false;
+    let customerProfile = null;
+    let lastKnownStatuses = {};
+    let unreadNotificationCount = 0;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sususu-dashcam-store';
+
+    // --- 2. Load Local Storage & Initialize Backend ---
+    function loadLocalOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalOrders(orders) {
+      try {
+        localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+      } catch (e) {
+        console.warn("Local storage save skipped:", e);
+      }
+    }
+
+    async function initAppBackend() {
+      // Restore saved customer session if available
+      try {
+        const savedCustomer = localStorage.getItem(STORAGE_CUSTOMER_KEY);
+        if (savedCustomer) {
+          const parsedCustomer = JSON.parse(savedCustomer);
+          if (parsedCustomer?.name && parsedCustomer?.address) {
+            customerProfile = parsedCustomer;
+          }
+        }
+      } catch (e) {}
+
+      // Load local persisted orders immediately so storefront & backoffice never appear blank
+      allOrders = loadLocalOrders().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (customerProfile) {
+        setCustomerSession(customerProfile, false);
+      } else {
+        renderAllViews();
+      }
+
+      // Connect to Firebase Firestore if injected in environment
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          subscribeToAdminSettings();
+          subscribeToOrders();
+        }
+      } catch (err) {
+        console.warn("Running with localStorage persistence:", err);
+      }
+    }
+
+    // Cross-tab real-time sync when owner updates status in Back Office tab and customer views Front Office tab
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_ORDERS_KEY) {
+        const updatedOrders = loadLocalOrders().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        processIncomingOrders(updatedOrders);
+      }
+      if (event.key === STORAGE_PIN_KEY && event.newValue) {
+        currentAdminPin = event.newValue;
+      }
+    });
+
+    function subscribeToAdminSettings() {
+      if (!db || !currentUser) return;
+      const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'adminSecurity');
+      onSnapshot(settingsDoc, (docSnap) => {
+        if (docSnap.exists() && docSnap.data().pin) {
+          currentAdminPin = String(docSnap.data().pin);
+          localStorage.setItem(STORAGE_PIN_KEY, currentAdminPin);
+        }
+      });
+    }
+
+    function subscribeToOrders() {
+      if (!db || !currentUser) return;
+      const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+      onSnapshot(ordersCol, (snapshot) => {
+        const fetched = [];
+        snapshot.forEach((docSnap) => {
+          fetched.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        saveLocalOrders(fetched);
+        processIncomingOrders(fetched);
+      });
+    }
+
+    function processIncomingOrders(ordersList) {
+      if (customerProfile) {
+        ordersList.forEach(order => {
+          if (isMatchingCustomer(order, customerProfile)) {
+            const prevStatus = lastKnownStatuses[order.id];
+            if (prevStatus && prevStatus !== order.status) {
+              unreadNotificationCount++;
+              showToast(`Order ${order.orderCode || order.id.slice(0, 6)} is now "${order.status}"`, "success");
+            }
+            lastKnownStatuses[order.id] = order.status;
+          }
+        });
+      }
+      allOrders = ordersList;
+      renderAllViews();
+    }
+
+    // --- 3. Helper: Match Customer by Name & Delivery Address ---
+    function isMatchingCustomer(order, profile) {
+      if (!order || !profile) return false;
+      const norm = (str) => String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return norm(order.customerName) === norm(profile.name) &&
+             norm(order.deliveryAddress) === norm(profile.address);
+    }
+
+    // --- 4. Place Order Handler ---
+    window.handlePlaceOrder = async function (event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('order-name').value.trim();
+      const addressInput = document.getElementById('order-address').value.trim();
+      const quantityInput = Math.max(1, parseInt(document.getElementById('order-quantity').value, 10) || 1);
+
+      if (!nameInput || !addressInput) {
+        showToast("Please enter both your name and delivery address.", "error");
+        return;
+      }
+
+      const btn = document.getElementById('place-order-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span>Placing your order...</span><span>…</span>`;
+
+      const orderCode = "SS-" + Math.floor(100000 + Math.random() * 900000);
+      const totalAmount = quantityInput * UNIT_PRICE;
+      const newOrder = {
+        orderCode,
+        productName: "SuSuSu Watch me dashcam 👁",
+        productCategory: "Dashcam for commercial as well as passenger vehicles",
+        unitPrice: UNIT_PRICE,
+        quantity: quantityInput,
+        totalAmount,
+        customerName: nameInput,
+        deliveryAddress: addressInput,
+        status: "Received",
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        setCustomerSession({ name: nameInput, address: addressInput }, false);
+
+        if (db && currentUser) {
+          const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+          const docRef = await addDoc(ordersCol, newOrder);
+          lastKnownStatuses[docRef.id] = "Received";
+        } else {
+          const localId = "ord_" + Date.now();
+          allOrders.unshift({ id: localId, ...newOrder });
+          lastKnownStatuses[localId] = "Received";
+          saveLocalOrders(allOrders);
+          renderAllViews();
+        }
+
+        unreadNotificationCount++;
+        updateNotificationBadge();
+        showToast(`Order ${orderCode} confirmed. Track updates via the bell icon.`, "success");
+
+        document.getElementById('order-quantity').value = 1;
+        updateOrderSummary();
+        openTrackingDrawer();
+      } catch (err) {
+        console.error("Error placing order:", err);
+        showToast("Could not place order. Please try again.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Place your order</span><span class="text-base leading-none">↗</span>`;
+      }
+    };
+
+    // --- 5. Back Office: Update Order Tracking Status ---
+    window.updateOrderStatus = async function (orderId, newStatus) {
+      if (!STATUS_STEPS.includes(newStatus)) return;
+      try {
+        if (db && currentUser) {
+          const orderDoc = doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId);
+          await updateDoc(orderDoc, {
+            status: newStatus,
+            updatedAt: Date.now()
+          });
+        } else {
+          const target = allOrders.find(o => o.id === orderId);
+          if (target) {
+            target.status = newStatus;
+            target.updatedAt = Date.now();
+            saveLocalOrders(allOrders);
+            renderAllViews();
+          }
+        }
+        showToast(`Order status updated to "${newStatus}"`, "success");
+      } catch (err) {
+        console.error("Status update error:", err);
+        showToast("Could not update order status.", "error");
+      }
+    };
+
+    // --- 6. Customer Session Management ---
+    function setCustomerSession(profile, announce = true) {
+      customerProfile = {
+        name: profile.name.trim(),
+        address: profile.address.trim()
+      };
+      localStorage.setItem(STORAGE_CUSTOMER_KEY, JSON.stringify(customerProfile));
+
+      document.getElementById('order-name').value = customerProfile.name;
+      document.getElementById('order-address').value = customerProfile.address;
+      document.getElementById('login-name').value = customerProfile.name;
+      document.getElementById('login-address').value = customerProfile.address;
+
+      document.getElementById('customer-auth-label').textContent = customerProfile.name;
+      document.getElementById('banner-customer-name').textContent = customerProfile.name;
+      document.getElementById('banner-customer-address').textContent = customerProfile.address;
+      document.getElementById('customer-welcome-banner').classList.remove('hidden');
+
+      const myOrders = allOrders.filter(o => isMatchingCustomer(o, customerProfile));
+      myOrders.forEach(o => {
+        lastKnownStatuses[o.id] = o.status;
+      });
+      unreadNotificationCount = myOrders.length > 0 ? 1 : 0;
+
+      renderAllViews();
+      if (announce) {
+        showToast(`Signed in as ${customerProfile.name}`, "success");
+      }
+    }
+
+    window.handleCustomerLogin = function (event) {
+      event.preventDefault();
+      const name = document.getElementById('login-name').value.trim();
+      const address = document.getElementById('login-address').value.trim();
+      if (!name || !address) return;
+
+      setCustomerSession({ name, address }, true);
+      closeModal('customer-login-modal');
+    };
+
+    window.logoutCustomer = function () {
+      customerProfile = null;
+      lastKnownStatuses = {};
+      unreadNotificationCount = 0;
+      localStorage.removeItem(STORAGE_CUSTOMER_KEY);
+      document.getElementById('customer-auth-label').textContent = "Sign in";
+      document.getElementById('customer-welcome-banner').classList.add('hidden');
+      document.getElementById('order-name').value = "";
+      document.getElementById('order-address').value = "";
+      renderAllViews();
+      showToast("Signed out.", "info");
+    };
+
+    // --- 7. Rendering Functions ---
+    function renderAllViews() {
+      updateNotificationBadge();
+      renderTrackingDrawer();
+      renderBackOfficeKPIs();
+      renderBackOfficeOrders();
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById('notification-badge');
+      const bannerCount = document.getElementById('banner-order-count');
+      const myOrders = customerProfile
+        ? allOrders.filter(o => isMatchingCustomer(o, customerProfile))
+        : [];
+
+      if (bannerCount) bannerCount.textContent = myOrders.length;
+
+      if (customerProfile && (unreadNotificationCount > 0 || myOrders.length > 0)) {
+        const countToShow = unreadNotificationCount > 0 ? unreadNotificationCount : myOrders.length;
+        badge.textContent = countToShow;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderTrackingDrawer() {
+      const container = document.getElementById('tracking-drawer-body');
+      if (!customerProfile) {
+        container.innerHTML = `
+          <div class="p-6 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] text-center space-y-4">
+            <div class="w-11 h-11 rounded-full bg-[#EFECE4] border border-[#DCDAD3] flex items-center justify-center text-[#181817] mx-auto">
+              <i class="fa-regular fa-bell text-base"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-extrabold text-[#181817]">Sign in for live order updates</h4>
+              <p class="text-xs text-[#5C5B56] mt-1 leading-relaxed">
+                Enter your <strong>Name</strong> and <strong>Delivery Address</strong> to track your SuSuSu Watch me dashcam 👁 orders across every delivery stage.
+              </p>
+            </div>
+            <button onclick="closeTrackingDrawer(); openCustomerLoginModal();"
+              class="w-full h-11 px-4 rounded-md bg-[#C2EF68] hover:bg-[#B6E755] text-[#181817] text-xs font-bold flex items-center justify-between transition-colors">
+              <span>Sign in with Name &amp; Address</span>
+              <span>↗</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const myOrders = allOrders.filter(o => isMatchingCustomer(o, customerProfile));
+
+      if (myOrders.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-xl bg-[#EFECE4] border border-[#DCDAD3]">
+            <div class="text-[11px] font-bold text-[#7A7973] uppercase tracking-wider">Signed in</div>
+            <div class="text-sm font-extrabold text-[#181817]">${escapeHtml(customerProfile.name)}</div>
+            <div class="text-xs text-[#5C5B56] mt-0.5">${escapeHtml(customerProfile.address)}</div>
+          </div>
+          <div class="p-8 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] text-center space-y-2">
+            <h4 class="text-sm font-bold text-[#181817]">No orders yet</h4>
+            <p class="text-xs text-[#5C5B56]">
+              Place an order using this Name and Delivery Address to see live tracking notifications here.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = `
+        <div class="p-4 rounded-xl bg-[#EFECE4] border border-[#DCDAD3] flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold text-[#7A7973] uppercase tracking-wider">Active Profile</div>
+            <div class="text-sm font-extrabold text-[#181817]">${escapeHtml(customerProfile.name)}</div>
+            <div class="text-xs text-[#5C5B56] mt-0.5">${escapeHtml(customerProfile.address)}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-[#FBFBF9] border border-[#DCDAD3] text-[#181817] text-xs font-bold">
+            ${myOrders.length} order${myOrders.length > 1 ? 's' : ''}
+          </span>
+        </div>
+      `;
+
+      myOrders.forEach(order => {
+        const currentStepIdx = Math.max(0, STATUS_STEPS.indexOf(order.status));
+        const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleString() : 'Just now';
+
+        html += `
+          <div class="p-5 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-xs font-bold text-[#181817]">${escapeHtml(order.orderCode || order.id.slice(0, 8))}</span>
+                <h4 class="text-sm font-extrabold text-[#181817] mt-0.5">SuSuSu Watch me dashcam 👁 × ${order.quantity}</h4>
+                <p class="text-[11px] text-[#7A7973] mt-0.5">${dateStr}</p>
+              </div>
+              <div class="text-right">
+                <span class="font-mono text-sm font-extrabold text-[#181817]">Rs ${Number(order.totalAmount).toLocaleString()}</span>
+                <div class="mt-1">${getStatusBadgeHtml(order.status)}</div>
+              </div>
+            </div>
+
+            <!-- 4-Step Editorial Progress Tracker -->
+            <div class="pt-2 border-t border-[#E4E3DD]">
+              <div class="grid grid-cols-4 gap-1.5">
+                ${STATUS_STEPS.map((step, idx) => {
+                  const completed = idx <= currentStepIdx;
+                  const isCurrent = idx === currentStepIdx;
+                  return `
+                    <div class="flex flex-col items-center text-center">
+                      <div class="w-full h-1.5 rounded-full mb-2 ${completed ? 'bg-[#181817]' : 'bg-[#E4E3DD]'}"></div>
+                      <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mb-1 ${
+                        isCurrent ? 'bg-[#C2EF68] text-[#181817] border border-[#181817]' :
+                        completed ? 'bg-[#181817] text-[#F7F7F4]' : 'bg-[#EFECE4] text-[#7A7973]'
+                      }">
+                        ${completed ? '✓' : idx + 1}
+                      </div>
+                      <span class="text-[10px] leading-tight font-semibold ${completed ? 'text-[#181817]' : 'text-[#7A7973]'}">
+                        ${step}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderBackOfficeKPIs() {
+      const totalOrders = allOrders.length;
+      const unitsSold = allOrders.reduce((sum, o) => sum + (Number(o.quantity) || 0), 0);
+      const totalRevenue = allOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+      const activeDeliveries = allOrders.filter(o => o.status !== "Delivered").length;
+
+      document.getElementById('kpi-total-orders').textContent = totalOrders;
+      document.getElementById('kpi-units-sold').textContent = unitsSold;
+      document.getElementById('kpi-revenue').textContent = `Rs ${totalRevenue.toLocaleString()}`;
+      document.getElementById('kpi-active-orders').textContent = activeDeliveries;
+    }
+
+    window.renderBackOfficeOrders = function () {
+      const container = document.getElementById('admin-orders-container');
+      const searchVal = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('admin-status-filter')?.value || 'ALL';
+
+      const filtered = allOrders.filter(o => {
+        const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
+        const matchesSearch = !searchVal ||
+          String(o.customerName || '').toLowerCase().includes(searchVal) ||
+          String(o.deliveryAddress || '').toLowerCase().includes(searchVal) ||
+          String(o.orderCode || o.id || '').toLowerCase().includes(searchVal);
+        return matchesStatus && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] text-center space-y-1.5">
+            <h3 class="text-sm font-extrabold text-[#181817]">No customer orders found</h3>
+            <p class="text-xs text-[#7A7973]">Orders placed on the Front Office storefront will appear here automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(order => {
+        const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleString() : 'Recent';
+        return `
+          <div class="p-5 rounded-xl bg-[#FBFBF9] border border-[#E4E3DD] hover:border-[#181817]/40 transition-colors">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+              <!-- Left: Order & Customer Details -->
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#EFECE4] border border-[#DCDAD3] font-mono text-xs font-bold text-[#181817]">
+                    ${escapeHtml(order.orderCode || order.id.slice(0, 8))}
+                  </span>
+                  ${getStatusBadgeHtml(order.status)}
+                  <span class="text-[11px] text-[#7A7973]">${dateStr}</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 pt-1 text-xs sm:text-sm">
+                  <div>
+                    <span class="text-[#7A7973]">Customer:</span>
+                    <strong class="text-[#181817] ml-1">${escapeHtml(order.customerName)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-[#7A7973]">Quantity:</span>
+                    <strong class="text-[#181817] ml-1">${order.quantity} × Dashcam</strong>
+                    <span class="font-mono font-bold text-[#181817] ml-1.5">(Rs ${Number(order.totalAmount).toLocaleString()})</span>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <span class="text-[#7A7973]">Delivery Address:</span>
+                    <span class="text-[#181817] font-medium ml-1">${escapeHtml(order.deliveryAddress)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: 4-Stage Tracking Controls -->
+              <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-1.5 shrink-0 border-t lg:border-t-0 pt-3.5 lg:pt-0 border-[#E4E3DD]">
+                <span class="text-[10px] font-bold text-[#7A7973] uppercase tracking-wider">Update Status</span>
+                <div class="grid grid-cols-2 sm:flex flex-wrap gap-1.5">
+                  ${STATUS_STEPS.map(step => {
+                    const active = order.status === step;
+                    return `
+                      <button onclick="updateOrderStatus('${order.id}', '${step}')"
+                        class="px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
+                          active
+                            ? 'bg-[#C2EF68] text-[#181817] border border-[#181817]'
+                            : 'bg-[#F7F7F4] hover:bg-[#EFECE4] text-[#5C5B56] border border-[#DCDAD3]'
+                        }">
+                        ${step}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    function getStatusBadgeHtml(status) {
+      const map = {
+        "Received": "bg-[#EFECE4] text-[#181817] border-[#DCDAD3]",
+        "Pending": "bg-[#FBF3D5] text-[#5C4B12] border-[#E6D69C]",
+        "Out for Delivery": "bg-[#E2EDF8] text-[#1D3E5E] border-[#BCD2E8]",
+        "Delivered": "bg-[#C2EF68] text-[#181817] border-[#A8D84E]"
+      };
+      const cls = map[status] || map["Received"];
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${cls}">${escapeHtml(status)}</span>`;
+    }
+
+    // --- 8. Quantity & Price Helpers ---
+    window.adjustQuantity = function (delta) {
+      const input = document.getElementById('order-quantity');
+      const next = Math.max(1, Math.min(99, (parseInt(input.value, 10) || 1) + delta));
+      input.value = next;
+      updateOrderSummary();
+    };
+
+    window.updateOrderSummary = function () {
+      const qty = Math.max(1, parseInt(document.getElementById('order-quantity').value, 10) || 1);
+      const total = qty * UNIT_PRICE;
+      document.getElementById('order-total-display').textContent = `Rs ${total.toLocaleString()}`;
+    };
+
+    // --- 9. Routing & Navigation (Front Office vs Back Office) ---
+    window.navigateTo = function (view) {
+      if (view === 'backoffice' && !isAdminUnlocked) {
+        document.getElementById('admin-pin-modal').classList.remove('hidden');
+        document.getElementById('admin-pin-input').focus();
+        return;
+      }
+
+      const storefrontEl = document.getElementById('view-storefront');
+      const backofficeEl = document.getElementById('view-backoffice');
+      const adminPill = document.getElementById('admin-active-pill');
+      const btnStore = document.getElementById('nav-btn-storefront');
+      const btnBack = document.getElementById('nav-btn-backoffice');
+
+      if (isAdminUnlocked) {
+        adminPill.classList.remove('hidden');
+        adminPill.classList.add('flex');
+      } else {
+        adminPill.classList.add('hidden');
+        adminPill.classList.remove('flex');
+      }
+
+      if (view === 'backoffice') {
+        storefrontEl.classList.add('hidden');
+        backofficeEl.classList.remove('hidden');
+        btnBack.className = "px-2.5 py-1 rounded text-[11px] font-bold transition-all bg-[#181817] text-[#F7F7F4]";
+        btnStore.className = "px-2.5 py-1 rounded text-[11px] font-bold transition-all text-[#5C5B56] hover:text-[#181817]";
+        window.location.hash = "backoffice";
+      } else {
+        backofficeEl.classList.add('hidden');
+        storefrontEl.classList.remove('hidden');
+        btnStore.className = "px-2.5 py-1 rounded text-[11px] font-bold transition-all bg-[#181817] text-[#F7F7F4]";
+        btnBack.className = "px-2.5 py-1 rounded text-[11px] font-bold transition-all text-[#5C5B56] hover:text-[#181817]";
+        window.location.hash = "storefront";
+      }
+    };
+
+    window.handleAdminLogin = function (event) {
+      event.preventDefault();
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === currentAdminPin) {
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-input').value = "";
+        document.getElementById('admin-pin-modal').classList.add('hidden');
+        navigateTo('backoffice');
+        showToast("Back Office unlocked.", "success");
+      } else {
+        showToast("Incorrect Owner PIN.", "error");
+      }
+    };
+
+    window.openChangePinModal = function () {
+      if (!isAdminUnlocked) return;
+      document.getElementById('old-admin-pin-input').value = "";
+      document.getElementById('new-admin-pin-input').value = "";
+      document.getElementById('confirm-admin-pin-input').value = "";
+      document.getElementById('change-pin-modal').classList.remove('hidden');
+      document.getElementById('old-admin-pin-input').focus();
+    };
+
+    window.handleChangeAdminPin = async function (event) {
+      event.preventDefault();
+      if (!isAdminUnlocked) return;
+
+      const oldPin = document.getElementById('old-admin-pin-input').value.trim();
+      const newPin = document.getElementById('new-admin-pin-input').value.trim();
+      const confirmPin = document.getElementById('confirm-admin-pin-input').value.trim();
+
+      if (oldPin !== currentAdminPin) {
+        showToast("Old PIN does not match.", "error");
+        return;
+      }
+
+      if (newPin.length < 4) {
+        showToast("New PIN must be at least 4 characters.", "error");
+        return;
+      }
+
+      if (newPin !== confirmPin) {
+        showToast("New PIN and confirmation do not match.", "error");
+        return;
+      }
+
+      const saveBtn = document.getElementById('save-new-pin-btn');
+      saveBtn.disabled = true;
+
+      try {
+        currentAdminPin = newPin;
+        localStorage.setItem(STORAGE_PIN_KEY, newPin);
+
+        if (db && currentUser) {
+          const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'adminSecurity');
+          await setDoc(settingsDoc, {
+            pin: newPin,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+
+        closeModal('change-pin-modal');
+        showToast("Back Office PIN updated successfully.", "success");
+      } catch (err) {
+        console.error("Failed to save new PIN:", err);
+        showToast("PIN saved locally.", "info");
+        closeModal('change-pin-modal');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    };
+
+    window.closeAdminPinModal = function () {
+      document.getElementById('admin-pin-modal').classList.add('hidden');
+      if (window.location.hash === '#backoffice') {
+        navigateTo('storefront');
+      }
+    };
+
+    window.lockBackOffice = function () {
+      isAdminUnlocked = false;
+      navigateTo('storefront');
+      showToast("Back Office locked.", "info");
+    };
+
+    // --- 10. Modals, Drawer & Shareable Links ---
+    window.openCustomerLoginModal = function () {
+      document.getElementById('customer-login-modal').classList.remove('hidden');
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.openTrackingDrawer = function () {
+      unreadNotificationCount = 0;
+      updateNotificationBadge();
+      renderTrackingDrawer();
+      document.getElementById('tracking-drawer').classList.remove('hidden');
+    };
+
+    window.closeTrackingDrawer = function () {
+      document.getElementById('tracking-drawer').classList.add('hidden');
+    };
+
+    window.copyShareLink = function (target) {
+      const baseUrl = window.location.href.split('#')[0];
+      const fullUrl = `${baseUrl}#${target}`;
+      const tempInput = document.createElement('input');
+      tempInput.value = fullUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const label = target === 'backoffice' ? 'Back Office (Admin)' : 'Front Office (Customer)';
+      showToast(`${label} link copied to clipboard.`, "success");
+    };
+
+    // --- 11. Toast & Security Utilities ---
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: "bg-[#181817] text-[#F7F7F4] border-[#181817]",
+        error: "bg-[#FBFBF9] text-[#991B1B] border-[#FCA5A5]",
+        info: "bg-[#FBFBF9] text-[#181817] border-[#DCDAD3]"
+      };
+      const dotColor = {
+        success: "bg-[#C2EF68]",
+        error: "bg-[#DC2626]",
+        info: "bg-[#181817]"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg text-xs font-semibold transition-all ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotColor[type] || dotColor.info}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Keyboard shortcut (Ctrl+Shift+B / Cmd+Shift+B) for quick owner Back Office access
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        navigateTo('backoffice');
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash === 'backoffice') {
+        navigateTo('backoffice');
+      } else {
+        navigateTo('storefront');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initAppBackend();
+      if (window.location.hash === '#backoffice') {
+        navigateTo('backoffice');
+      }
+    });
+  </script>
+</body>
+</html>
